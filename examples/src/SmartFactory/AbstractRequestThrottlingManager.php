@@ -48,9 +48,14 @@ abstract class AbstractRequestThrottlingManager implements IRequestThrottlingMan
      * Subclasses should validate storage settings before calling this implementation and
      * commit their validated settings afterward, preserving the old configuration on failure.
      *
-     * @param array{limits?: list<array{0: positive-int, 1: positive-int}>} $parameters
-     * Count/period pairs containing positive integers. Omission selects DEFAULT_LIMITS;
-     * an empty list disables limits. Other parameters are reserved for storage implementations.
+     * @param array{
+     *     limits?: list<array{0: positive-int, 1: positive-int}>,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Rolling-window policy settings. Subclasses may use additional keys for storage settings.
+     *
+     * - $parameters["limits"] - a list of [maximum request count, window in seconds] pairs, each containing two positive integers.
+     *   Omitting the key uses DEFAULT_LIMITS. An empty list disables rate limiting.
      *
      * @return void
      * Applies a validated policy and marks the manager initialized; rejected settings change neither.

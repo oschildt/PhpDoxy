@@ -463,24 +463,44 @@ function get_header(string $name): string
  * Name of the cookie.
  *
  * @param string $value
- * Value of the cookie.
+ * Value of the cookie. An empty string queues deletion of the cookie.
  *
  * @param int $expires
- * The expiration Unix timestamp; zero creates a session cookie. Overrides params["expires"].
+ * The expiration Unix timestamp. For a nonempty value, zero creates a session cookie.
  *
- * @param array{expires?: int, path?: string, domain?: string, secure?: bool, httponly?: bool, samesite?: string} $params
- * Additional native cookie options, such as path, domain, secure, httponly and samesite.
+ * @param array{
+ *     expires?: mixed,
+ *     path?: scalar|\Stringable|null,
+ *     domain?: scalar|\Stringable|null,
+ *     secure?: mixed,
+ *     httponly?: mixed,
+ *     samesite?: scalar|\Stringable|null
+ * } $params
+ * Native cookie options. The names below use their canonical spelling.
+ *
+ * - $params["expires"] - the expiration entry is replaced by the separate $expires argument.
+ *
+ * - $params["path"] - the URL path scope for the cookie. Defaults to an empty string, leaving scope to the browser.
+ *
+ * - $params["domain"] - the domain scope for the cookie. Defaults to an empty string, producing a host-only cookie.
+ *
+ * - $params["secure"] - a truthy value sets the Secure attribute, restricting the cookie to HTTPS. Defaults to false.
+ *
+ * - $params["httponly"] - a truthy value sets the HttpOnly attribute, excluding script access. Defaults to false.
+ *
+ * - $params["samesite"] - the SameSite attribute value, typically "Strict", "Lax" or "None". An empty string
+ *   omits the attribute and is the default.
  *
  * @return bool
  * Returns true if the response header was queued, or false if headers were already sent.
  * This does not confirm that the client accepted the cookie.
  *
  * @throws \ValueError
- * If the cookie name, path or domain contains forbidden characters, an option is
- * unknown, or the expiration timestamp exceeds the native supported range.
+ * If the cookie name, path or domain is invalid, an option key is numeric or unknown,
+ * or the expiration timestamp exceeds the native supported range.
  *
- * @throws \TypeError
- * If a cookie option has a type that the native setcookie() function rejects.
+ * @throws \Error
+ * If a string-valued option is an object that cannot be converted to a string.
  *
  * @author Oleg Schildt
  */

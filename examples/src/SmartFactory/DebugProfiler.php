@@ -72,10 +72,21 @@ class DebugProfiler implements IDebugProfiler
      * Validates and stores logging settings, then resets this instance's timer.
      * Failed initialization preserves the previous settings and timer.
      *
-     * @param array{log_path: string, source_root?: string|null, write_source_file_and_line_by_debug?: mixed} $parameters
-     * The existing writable log directory, optional existing source directory, and
-     * optional source details flag interpreted using PHP's empty-value semantics.
-     * An omitted or null source root defaults to the working directory at initialization.
+     * @param array{
+     *     log_path: non-empty-string,
+     *     source_root?: non-empty-string|null,
+     *     write_source_file_and_line_by_debug?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Profiler log and source location settings.
+     *
+     * - $parameters["log_path"] - the existing writable directory where debug logs are written. The path must contain no null bytes.
+     *
+     * - $parameters["source_root"] - an existing directory used to make logged source paths relative. It must contain no null bytes.
+     *   Omission or null defaults to the working directory at initialization.
+     *
+     * - $parameters["write_source_file_and_line_by_debug"] - a nonempty value includes the source file and line number in debug log entries.
+     *   Defaults to false.
      *
      * @return void
      * Completes when all settings have been accepted.

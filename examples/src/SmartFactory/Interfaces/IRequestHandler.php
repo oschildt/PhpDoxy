@@ -19,12 +19,19 @@ interface IRequestHandler extends IInitable
     /**
      * Applies optional dependencies to the request handler.
      *
-     * @param array{throttling_manager?: IRequestThrottlingManager|null, user_identificator_getter?: (callable(): (string|int|null))|null} $parameters
-     * An optional throttling manager. Null disables throttling; an omitted entry keeps the current manager.
-     * The optional zero-argument identity getter is evaluated on each throttled request; a nonempty
-     * string or integer identifies the user, while null or an empty string falls back to the peer IP.
-     * Omitted getter settings retain the current getter; null removes it.
-     * Implementations may support additional application parameters.
+     * @param array{
+     *     throttling_manager?: IRequestThrottlingManager|null,
+     *     user_identificator_getter?: (callable(): (string|int|null))|null,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Request-handler dependencies. Subclasses or other implementations may accept additional settings.
+     *
+     * - $parameters["throttling_manager"] - the initialized request-throttling manager. Null disables throttling.
+     *   Omission preserves the current manager.
+     *
+     * - $parameters["user_identificator_getter"] - a callback invoked without arguments for each throttled request. A nonempty string or
+     *   integer returned by the callback identifies the user. Null or an empty string falls back to the peer IP address.
+     *   Omitting the key preserves the current callback. Supplying null removes it.
      *
      * @return void
      * Updates the supplied dependencies without requiring initialization for unthrottled requests.

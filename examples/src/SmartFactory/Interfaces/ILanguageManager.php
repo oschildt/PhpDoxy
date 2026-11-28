@@ -19,11 +19,35 @@ interface ILanguageManager extends IInitable
     /**
      * Replaces the complete localization configuration and resets all instance state.
      *
-     * @param array{localization_path: string, additional_localization_files?: string|list<string>, use_cookie?: bool, use_fallback_language?: string, cookie_path?: string, use_apcu?: bool, warn_missing?: bool} $parameters
-     * The source directory, optional ordered extra text files, fallback tag and cookie/cache options.
-     * The directory may omit its final separator. Missing options use defaults: cookies and APCu
-     * are disabled, cookie_path is "/", fallback is empty and warn_missing is true.
-     * False values and an empty fallback are respected. Additional files override individual languages.
+     * @param array{
+     *     localization_path: non-empty-string,
+     *     additional_localization_files?: non-empty-string|list<non-empty-string>|null,
+     *     use_cookie?: mixed,
+     *     use_fallback_language?: string|null,
+     *     cookie_path?: string|null,
+     *     use_apcu?: mixed,
+     *     warn_missing?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Localization sources and settings. Boolean options use PHP truthiness.
+     *
+     * - $parameters["localization_path"] - an existing localization directory. The trailing path separator is optional.
+     *
+     * - $parameters["additional_localization_files"] - a path or ordered list of paths to extra translation files. Each path must have
+     *   an existing parent directory. Files are applied in order, with later translations overriding earlier ones
+     *   for individual languages. Defaults to an empty list.
+     *
+     * - $parameters["use_cookie"] - enables persistence of the selected interface language in a cookie. Defaults to false.
+     *
+     * - $parameters["use_fallback_language"] - the language tag to try when a text has no translation in the requested language.
+     *   An empty string disables the fallback and is the default.
+     *
+     * - $parameters["cookie_path"] - the path for the language cookie. Defaults to "/".
+     *
+     * - $parameters["use_apcu"] - enables caching of localization data when APCu is enabled for the current PHP execution mode.
+     *   Defaults to false.
+     *
+     * - $parameters["warn_missing"] - enables warnings for missing localization entries. Defaults to true.
      *
      * @return void
      * Commits validated options without reading documents and resets the context to "default".

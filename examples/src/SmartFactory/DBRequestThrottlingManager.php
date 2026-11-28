@@ -75,10 +75,21 @@ class DBRequestThrottlingManager extends AbstractRequestThrottlingManager
     /**
      * Configures the database worker, storage table and inherited rolling-window limits.
      *
-     * @param array{dbworker: DBWorker, table: string, limits?: list<array{0: positive-int, 1: positive-int}>} $parameters
-     * The worker and an unquoted table name, optionally qualified by schema or database.
-     * The table must contain client_key, request_times and expires_at columns as documented
-     * in DBRequestThrottlingManager.md. Omitted limits use DEFAULT_LIMITS; an empty list disables limits.
+     * @param array{
+     *     dbworker: DBWorker,
+     *     table: non-empty-string,
+     *     limits?: list<array{0: positive-int, 1: positive-int}>,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Database storage settings and rolling-window policy.
+     *
+     * - $parameters["dbworker"] - the database worker used to read and update request history.
+     *
+     * - $parameters["table"] - an unquoted SQL table name with up to three dot-separated identifier components.
+     *   The table must contain the client_key, request_times and expires_at columns described in DBRequestThrottlingManager.md.
+     *
+     * - $parameters["limits"] - a list of [maximum request count, window in seconds] pairs, each containing two positive integers.
+     *   Omitting the key uses DEFAULT_LIMITS. An empty list disables rate limiting.
      *
      * @return void
      * Applies validated configuration without connecting, creating tables or clearing stored history.

@@ -53,17 +53,27 @@ function reqvar_value(string $name): mixed
  * This function renders a text input field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     formatter?: (callable(mixed): (scalar|\Stringable|null))|null,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - value that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is taken.
+ * - $parameters["value"] - a nonempty explicit field value. An omitted or empty value uses the request value if
+ *   a name was supplied, or an empty string otherwise.
  *
- * Any other attributes may be specified.
+ * - $parameters["formatter"] - an optional callback that receives the chosen value and returns the value to render.
+ *   The result is escaped as HTML.
+ *
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -78,14 +88,14 @@ function reqvar_value(string $name): mixed
  *            ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
+ *
+ * @throws \Throwable
+ * If the formatter throws an exception or error, it is propagated to the caller.
  *
  * @see \SmartFactory\input_password()
  * @see \SmartFactory\input_hidden()
@@ -152,14 +162,27 @@ function input_text(array $parameters, bool $echo = true): string|null
  * This function renders a password input field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     formatter?: (callable(mixed): (scalar|\Stringable|null))|null,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * Any other attributes may be specified.
+ * - $parameters["value"] - a nonempty explicit field value. An omitted or empty value uses the request value if
+ *   a name was supplied, or an empty string otherwise.
+ *
+ * - $parameters["formatter"] - an optional callback that receives the chosen value and returns the value to render.
+ *   The result is escaped as HTML.
+ *
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -173,14 +196,14 @@ function input_text(array $parameters, bool $echo = true): string|null
  *                ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
+ *
+ * @throws \Throwable
+ * If the formatter throws an exception or error, it is propagated to the caller.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_hidden()
@@ -244,20 +267,30 @@ function input_password(array $parameters, bool $echo = true): string|null
 /**
  * Function for rendering the hidden input field.
  *
- * This function renders a text hidden field that is bound to
+ * This function renders a hidden input field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     formatter?: (callable(mixed): (scalar|\Stringable|null))|null,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - value that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is taken.
+ * - $parameters["value"] - a nonempty explicit field value. An omitted or empty value uses the request value if
+ *   a name was supplied, or an empty string otherwise.
  *
- * Any other attributes may be specified.
+ * - $parameters["formatter"] - an optional callback that receives the chosen value and returns the value to render.
+ *   The result is escaped as HTML.
+ *
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -267,14 +300,14 @@ function input_password(array $parameters, bool $echo = true): string|null
  *              ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
+ *
+ * @throws \Throwable
+ * If the formatter throws an exception or error, it is propagated to the caller.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_password()
@@ -340,17 +373,27 @@ function input_hidden(array $parameters, bool $echo = true): string|null
  * This function renders a text area field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     formatter?: (callable(mixed): (scalar|\Stringable|null))|null,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - value that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is taken.
+ * - $parameters["value"] - a nonempty explicit field value. An omitted or empty value uses the request value if
+ *   a name was supplied, or an empty string otherwise.
  *
- * Any other attributes may be specified.
+ * - $parameters["formatter"] - an optional callback that receives the chosen value and returns the value to render.
+ *   The result is escaped as HTML.
+ *
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -365,14 +408,14 @@ function input_hidden(array $parameters, bool $echo = true): string|null
  *          ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the paramter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
+ *
+ * @throws \Throwable
+ * If the formatter throws an exception or error, it is propagated to the caller.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_password()
@@ -437,21 +480,30 @@ function textarea(array $parameters, bool $echo = true): string|null
  * This function renders a select field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null|array<array-key, scalar|null>,
+ *     options?: array<array-key, scalar|\Stringable|null>|null,
+ *     multiple?: mixed,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - value that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is taken.
+ * - $parameters["value"] - a nonempty option value or array of selected option values. An omitted or empty value uses
+ *   the request value if a name was supplied, or an empty string otherwise.
  *
- * - $parameters["options"] - an associative array of list options in the form "option value" => "option text".
+ * - $parameters["options"] - the map from option values to displayed labels. The keys and labels are escaped as HTML.
+ *   An omitted or empty map renders no options. A nonempty value that is not an array triggers E_USER_WARNING.
  *
- * - $parameters["multiple"] - set this key "multiple" => "multiple" if the list should support multichoice.
+ * - $parameters["multiple"] - enables multiple selection whenever this key exists with a value other than null.
  *
- * Any other attributes may be specified.
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -476,14 +528,11 @@ function textarea(array $parameters, bool $echo = true): string|null
  *        ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_password()
@@ -569,20 +618,27 @@ function select(array $parameters, bool $echo = true): string|null
  * This function renders a checkbox field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     checked?: mixed,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - the value of the request variable that should be submitted
- * if the checkbox is checked.
+ * - $parameters["value"] - the value submitted when the control is checked. An omitted or empty value skips the
+ *   HTML value attribute.
  *
- * - $parameters["checked"] - checked state that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is used to set the checked state.
+ * - $parameters["checked"] - a nonempty value checks the control. A nonempty scalar request value also checks the box. For an array request value,
+ *   the box is checked when the configured value is in that array.
  *
- * Any other attributes may be specified.
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -595,14 +651,11 @@ function select(array $parameters, bool $echo = true): string|null
  *          ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_password()
@@ -678,20 +731,26 @@ function checkbox(array $parameters, bool $echo = true): string|null
  * This function renders a radiobutton field that is bound to
  * the request variable with the corresponding name.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * @param array{
+ *     id?: scalar|\Stringable|null,
+ *     name?: scalar|\Stringable|null,
+ *     value?: scalar|\Stringable|null,
+ *     checked?: mixed,
+ *     ...<string, scalar|\Stringable|null>
+ * } $parameters
+ * Field options. Additional string keys are rendered as HTML attributes with escaped values.
  *
- * - $parameters["id"] - id of the field.
+ * - $parameters["id"] - the optional HTML id attribute. An empty value omits the attribute.
  *
- * - $parameters["name"] - name of the field.
+ * - $parameters["name"] - the HTML name attribute and request variable to read. An empty value omits the attribute
+ *   and leaves the field unbound.
  *
- * - $parameters["value"] - the value of the request variable that should be submitted
- * if the radiobutton is checked.
+ * - $parameters["value"] - the value submitted when the control is checked. An omitted or empty value skips the
+ *   HTML value attribute.
  *
- * - $parameters["checked"] - checked state that should be set for the field. If it is not specified,
- * the value of the corresponding request variable is used to set the checked state.
+ * - $parameters["checked"] - a nonempty value checks the control. A nonempty request value also checks the button when it loosely matches the configured value.
  *
- * Any other attributes may be specified.
+ * Here, empty is determined by PHP's empty() semantics, which include 0 and "0".
  *
  * Example:
  * ```php
@@ -706,14 +765,11 @@ function checkbox(array $parameters, bool $echo = true): string|null
  *             ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the field is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the field html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
  *
  * @see \SmartFactory\input_text()
  * @see \SmartFactory\input_password()
@@ -781,49 +837,40 @@ function radiobutton(array $parameters, bool $echo = true): string|null
 } // radiobutton
 
 /**
- * Function for rendering tables.
+ * Renders an HTML table from rows in an array.
  *
- * This function renders a tables based on the values of an array.
+ * @param array<array-key, iterable<array-key, mixed>> $array
+ * Rows in display order, each containing column keys and values. The original values must
+ * be renderable as strings unless a formatter converts them first.
  *
- * @param array $array
- * The array of the rows.
+ * @param array{
+ *     class?: scalar|\Stringable|null,
+ *     style?: scalar|\Stringable|null,
+ *     captions?: iterable<array-key, scalar|\Stringable|null>|null,
+ *     col_class_from_keys?: mixed,
+ *     no_escape_html?: mixed,
+ *     formatter?: (callable(positive-int, positive-int, array-key, mixed): (scalar|\Stringable|null))|null,
+ *     ...<array-key, mixed>
+ * } $parameters
+ * Table rendering options.
  *
- * @param array $parameters
- * The array of parameters as an associative array in the form key => value:
+ * - $parameters["class"] - the optional CSS class attribute on the table.
  *
- * - $parameters["captions"] - the associative array of column captions. If
- * it is not specified, the table is rendered without captions.
+ * - $parameters["style"] - the optional inline style attribute on the table.
  *
- * - $parameters["col_class_from_keys"] - if it is specified and set to true,
- * the keys of the captions are used as the class names.
+ * - $parameters["captions"] - the column captions in display order, keyed by column name or index.
+ *   Omit this option or pass an empty array to omit the header row.
  *
- * - $parameters["no_escape_html"] - if it is specified and set to true,
- * the values of the data array are not escaped and passed as is. It is useful
- * when html codes of other elements are passed. Per default, the table data
- * is escaped for html.
+ * - $parameters["col_class_from_keys"] - a nonempty value uses each caption key for its header's CSS class and
+ *   each row's column key for the corresponding cell's CSS class. Defaults to false.
  *
- * - $parameters["formatter"] - this function is used for the value formatting
- * if specified. It is called for every cell of the table. The signature of
- * this function is:
+ * - $parameters["no_escape_html"] - a nonempty value renders captions and cell values as raw HTML. Both are escaped by default.
  *
- * ```php
- * function ($rownum, $colnum, $colname, $val) : string;
- * ```
+ * - $parameters["formatter"] - an optional callback for each data cell. It receives the one-based row and column numbers,
+ *   the column key from that row, and the original value. Return the formatted value, or the original value
+ *   to render it unchanged.
  *
- * - $rownum - the row number.
- *
- * - $colnum - the column number.
- *
- * - $colname - the column name if the $parameters["captions"] are provided.
- * The keys of the caption array are used. If the $parameters["captions"]
- * are not provided, $colname is equal to $column.
- *
- * - $val - original value of the table cell.
- *
- * If necessary, format the original value and return it. Otherwise,
- * return the original value without changes.
- *
- * Any other attributes may be specified.
+ * Additional keys are ignored.
  *
  * Example:
  * ```php
@@ -860,14 +907,14 @@ function radiobutton(array $parameters, bool $echo = true): string|null
  *       ]);
  * ```
  *
- * @param boolean $echo
- * If the value of $echo is true, the html code of the table is directly echoed.
- * Otherwise, it is returned as string. It might be useful to pass this code to
- * other rendering functions instead of echoing.
+ * @param bool $echo
+ * Whether to echo the HTML directly. Set to false to pass the returned HTML to another renderer.
  *
  * @return string|null
- * If the parameter $echo is true, the string of the table html
- * code is returned, otherwise null.
+ * Returns the generated HTML if $echo is false, or null after echoing it.
+ *
+ * @throws \Throwable
+ * If the formatter throws an exception or error, it is propagated to the caller.
  *
  * @author Oleg Schildt
  */

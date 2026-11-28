@@ -32,6 +32,8 @@
             </div>
         </div>
 
+        <div class="to_top" role="button" tabindex="0" aria-label="Back to top"></div>
+
         <script src="resources/jquery-3.2.1.min.js"></script>
         <script src="resources/jquery-ui-1.12.1.min.js"></script>
 

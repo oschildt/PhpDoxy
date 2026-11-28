@@ -1294,7 +1294,7 @@ class PhpDocGenerator
      * Writes the JavaScript lookup used by the site search.
      *
      * @return void
-     * Writes search records for each published symbol.
+     * Writes each published symbol's own name for prefix matching, along with its display label and URL.
      *
      * @throws \RuntimeException
      * If the lookup cannot be written.
@@ -1313,9 +1313,26 @@ class PhpDocGenerator
         foreach ($this->dictionary['lookup'] as $name => $descriptor) {
             $href = $this->symbolHref($name);
 
-            if ($href !== null) {
-                $entries[] = ['file' => $href, 'label' => htmlspecialchars($this->getLabel($descriptor))];
+            if ($href === null) {
+                continue;
             }
+
+            $short_name = $descriptor['short_name'];
+
+            if ($descriptor['type'] === 'namespace') {
+                $separator = strrpos($short_name, '\\');
+
+                if ($separator !== false) {
+                    $short_name = substr($short_name, $separator + 1);
+                }
+            }
+
+            $entries[] = [
+                'file' => $href,
+                'label' => htmlspecialchars($this->getLabel($descriptor)),
+                'name' => $short_name,
+                'labelPrefix' => substr($descriptor['name'], 0, strlen($descriptor['name']) - strlen($short_name)),
+            ];
         }
 
         $json = json_encode($entries, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE);
@@ -2176,6 +2193,47 @@ class PhpDocGenerator
     } // formatTemplates
 
     /**
+     * Renders the parameter rows for a function or method template.
+     *
+     * @param array<string, mixed> $scope
+     * The declaration, including its parameters and the context used to resolve documentation links.
+     *
+     * @param string $prefix
+     * The template placeholder prefix, empty for functions and `object_` for methods.
+     *
+     * @return list<array<string, string|bool>>
+     * Returns the rendered values and flags for the optional default and description blocks.
+     *
+     * @author Oleg Schildt
+     */
+    protected function formatParameterRows(array $scope, string $prefix = ''): array
+    {
+        $rows = [];
+
+        foreach ($scope['params'] ?? [] as $param) {
+            $pass_type = empty($param['by_ref']) ? 'by value' : 'by reference';
+
+            if (!empty($param['variadic'])) {
+                $pass_type .= ', variadic';
+            }
+
+            $default = $param['default_value'] ?? '';
+            $description = $this->formatText($scope, $param['description'] ?? '');
+            $rows[] = [
+                $prefix . 'param_name' => htmlspecialchars($param['name']),
+                $prefix . 'pass_type' => $pass_type,
+                $prefix . 'param_type' => $this->formatType($param['val_type'], $param['doc_type'] ?? null, $scope),
+                $prefix . 'has_param_default' => $default !== '',
+                $prefix . 'param_default' => htmlspecialchars($default),
+                $prefix . 'has_param_description' => $description !== '',
+                $prefix . 'description' => $description,
+            ];
+        }
+
+        return $rows;
+    } // formatParameterRows
+
+    /**
      * Fills a declaration template with metadata, its native definition, and documented types.
      *
      * @param array<string, mixed> $object_descriptor
@@ -2271,27 +2329,7 @@ class PhpDocGenerator
         }
         explodeArray("class_labels", $labels, $contents);
 
-        $params = [];
-        if (!empty($object_descriptor["params"])) {
-            foreach ($object_descriptor["params"] as $param) {
-                $pass_type = "by value";
-                if (!empty($param["by_ref"])) {
-                    $pass_type = "by reference";
-                }
-                if (!empty($param["variadic"])) {
-                    $pass_type .= ", variadic";
-                }
-
-                $params[] = [
-                    "param_name" => htmlspecialchars($param["name"]),
-                    "pass_type" => htmlspecialchars($pass_type),
-                    "param_type" => $this->formatType($param['val_type'], $param['doc_type'] ?? null, $object_descriptor),
-                    "param_default" => htmlspecialchars($param["default_value"] ?? ""),
-                    "description" => $this->formatText($object_descriptor, $param["description"] ?? "")
-                ];
-            }
-        }
-        explodeArray("parameters", $params, $contents);
+        explodeArray("parameters", $this->formatParameterRows($object_descriptor), $contents);
 
         $authors = [];
         if (!empty($object_descriptor["authors"])) {
@@ -2525,26 +2563,7 @@ class PhpDocGenerator
                         $object_row["object_internal"] = "";
                     }
 
-                    $object_row["object_parameters"] = [];
-                    if (!empty($object["params"])) {
-                        foreach ($object["params"] as $param) {
-                            $pass_type = "by value";
-                            if (!empty($param["by_ref"])) {
-                                $pass_type = "by reference";
-                            }
-                            if (!empty($param["variadic"])) {
-                                $pass_type .= ", variadic";
-                            }
-
-                            $object_row["object_parameters"][] = [
-                                "object_param_name" => htmlspecialchars($param["name"]),
-                                "object_pass_type" => htmlspecialchars($pass_type),
-                                "object_param_type" => $this->formatType($param['val_type'], $param['doc_type'] ?? null, $object),
-                                "object_param_default" => htmlspecialchars($param["default_value"] ?? ""),
-                                "object_description" => $this->formatText($object, $param["description"] ?? "")
-                            ];
-                        }
-                    }
+                    $object_row["object_parameters"] = $this->formatParameterRows($object, 'object_');
 
                     $object_row["object_labels"] = [];
                     if (!empty($object["flags"]) && $object["flags"] & 16) {

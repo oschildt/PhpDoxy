@@ -29,33 +29,34 @@
 <div class="parameter-table">
   <table class="table table-bordered table-striped param_multicolumn">
       <tr>
-      <th>Name</th>
-      <th>Pass type</th>
-      <th>Value type</th>
-      <th>Default value</th>
-      <th>Description</th>
+          <th scope="col">Name</th>
+          <th scope="col">Value type / Description</th>
       </tr>
-      
+
       <!-- foreach parameters -->
       <tr>
           <td>
-              {param_name}
-          </td>
-          <td>
-              {pass_type}
+              <div class="param-name">{param_name}</div>
+              <div class="param-pass-type">{pass_type}</div>
           </td>
           <td>
               {param_type}
-          </td>
-          <td>
-              {param_default}
-          </td>
-          <td class="description_column">
-              {description}
+              <!-- if has_param_default -->
+              <div class="param-detail">
+                  <strong>Default value</strong>
+                  <code class="php-type">{param_default}</code>
+              </div>
+              <!-- endif has_param_default -->
+              <!-- if has_param_description -->
+              <div class="param-detail">
+                  <strong>Description</strong>
+                  <div class="description_column">{description}</div>
+              </div>
+              <!-- endif has_param_description -->
           </td>
       </tr>
       <!-- endforeach parameters -->
-      
+
   </table>
 </div>
 <!-- endif parameters -->

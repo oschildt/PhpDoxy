@@ -181,10 +181,27 @@ class ErrorHandler implements IErrorHandler
     /**
      * Validates logging settings without changing existing settings on failure.
      *
-     * @param array{log_path: string, source_root?: string|null, trace_arguments?: bool, display_errors?: bool} $parameters
-     * An existing writable log directory or "stdout"; source_root defaults to the
-     * working directory. Argument tracing and web stdout display default to false.
-     * Web stdout requires display_errors=true; otherwise it uses PHP's server log.
+     * @param array{
+     *     log_path: non-empty-string,
+     *     source_root?: non-empty-string|null,
+     *     trace_arguments?: bool,
+     *     display_errors?: bool,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Diagnostic output and source location settings.
+     *
+     * - $parameters["log_path"] - an existing writable directory for trace.log, or "stdout" to use standard output.
+     *   In web requests, "stdout" uses PHP's server log unless display_errors is true.
+     *
+     * - $parameters["source_root"] - an existing directory used to make logged source paths relative. Omission or null defaults to
+     *   the working directory at initialization.
+     *
+     * - $parameters["trace_arguments"] - includes formatted call arguments in diagnostic traces. Defaults to false.
+     *
+     * - $parameters["display_errors"] - allows diagnostic output to be written to the response when log_path is "stdout"
+     *   and PHP handles a web request. Defaults to false.
+     *
+     * Directory paths must contain no null bytes.
      *
      * @return void
      * Stores the validated settings and resets the last write result.

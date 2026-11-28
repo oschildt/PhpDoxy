@@ -102,14 +102,22 @@ abstract class RequestHandler implements IRequestHandler
     /**
      * Applies optional request-handler dependencies without resetting shared throttling history.
      *
-     * @param array{throttling_manager?: IRequestThrottlingManager|null, user_identificator_getter?: (callable(): (string|int|null))|null} $parameters
-     * The manager to install, or null to disable throttling. Omission preserves the current manager.
-     * The optional zero-argument getter supplies a string, integer or null at request time.
-     * Omission preserves the current getter; null removes it. Empty identity results fall back to IP.
-     * Additional parameters are reserved for subclasses.
+     * @param array{
+     *     throttling_manager?: IRequestThrottlingManager|null,
+     *     user_identificator_getter?: (callable(): (string|int|null))|null,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Request-handler dependencies. Subclasses or other implementations may accept additional settings.
+     *
+     * - $parameters["throttling_manager"] - the initialized request-throttling manager. Null disables throttling.
+     *   Omission preserves the current manager.
+     *
+     * - $parameters["user_identificator_getter"] - a callback invoked without arguments for each throttled request. A nonempty string or
+     *   integer returned by the callback identifies the user. Null or an empty string falls back to the peer IP address.
+     *   Omitting the key preserves the current callback. Supplying null removes it.
      *
      * @return void
-     * Updates the supplied manager; initialization remains optional for unthrottled handlers.
+     * Updates the supplied dependencies. Initialization remains optional for unthrottled handlers.
      *
      * @throws \InvalidArgumentException
      * If throttling_manager is neither null nor an IRequestThrottlingManager implementation,

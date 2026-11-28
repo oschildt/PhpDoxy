@@ -4,7 +4,7 @@ PhpDoxy generates PHP API documentation and reports malformed type annotations, 
 
 ### Example
 
-http://php-smart-factory.org/smartfactory/
+https://php-smart-factory.org/smartfactory/
 
 ### Requirements
 

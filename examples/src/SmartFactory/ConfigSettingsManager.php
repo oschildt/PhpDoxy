@@ -71,11 +71,30 @@ class ConfigSettingsManager extends AbstractSettingsManager
 
     /**
      * Configures the JSON file, optional encryption and decoded-value caching.
-     *
-     * @param array{save_path: string, save_encrypted?: bool, salt_key?: string, config_file_must_exist?: bool, use_apcu?: bool} $parameters
-     * The local file path and storage options. The parent directory must exist.
-     * Requested APCu caching must be enabled for the current PHP execution mode.
      * Reinitializing discards the previous snapshot and unsaved edits.
+     *
+     * @param array{
+     *     save_path: non-empty-string,
+     *     save_encrypted?: mixed,
+     *     salt_key?: scalar|\Stringable|null,
+     *     config_file_must_exist?: mixed,
+     *     use_apcu?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * File storage settings. Boolean options use PHP truthiness.
+     *
+     * - $parameters["save_path"] - the local configuration file path. Its parent directory must already exist.
+     *
+     * - $parameters["save_encrypted"] - enables AES-256 encryption when saving and decryption when loading. Defaults to false.
+     *
+     * - $parameters["salt_key"] - the key material passed to the encryption and decryption helpers, cast to a string.
+     *   Defaults to "default" when omitted or null.
+     *
+     * - $parameters["config_file_must_exist"] - requires the configuration file to be present when loading. Defaults to false,
+     *   which allows a missing file to be treated as empty settings.
+     *
+     * - $parameters["use_apcu"] - enables decoded-value caching. Defaults to false. APCu must be enabled for the current
+     *   PHP execution mode when this option is enabled.
      *
      * @return void
      * Validates storage options without loading the file.

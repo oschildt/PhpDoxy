@@ -672,26 +672,76 @@ abstract class DBWorker implements IInitable
     abstract public function escape(string $str): string;
 
     /**
-     * Initializes the DBWorker with connection parameters and driver-specific options.
+     * Stores connection settings and driver-specific options for the database worker.
      *
-     * @param array $parameters
-     * Connection settings and options as an associative array.
+     * @param array{
+     *     db_server?: scalar|\Stringable|null,
+     *     db_port?: scalar|\Stringable|null,
+     *     connection_string?: scalar|\Stringable|null,
+     *     db_name?: scalar|\Stringable|null,
+     *     db_user?: scalar|\Stringable|null,
+     *     db_password?: scalar|\Stringable|null,
+     *     db_schema?: scalar|\Stringable|null,
+     *     default_isolation_level?: string,
+     *     isolation_level?: scalar|\Stringable|null,
+     *     read_only?: mixed,
+     *     connect_timeout?: scalar|null,
+     *     read_timeout?: scalar|null,
+     *     query_timeout?: scalar|null,
+     *     encrypt?: mixed,
+     *     trust_server_certificate?: mixed,
+     *     save_records_explicit_identity?: mixed,
+     *     auto_returning?: mixed,
+     *     query_logger?: (callable(array{sql: string, duration_ms: int|float, parameter_types: array<array-key, string>, failed: bool}): mixed)|null,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Connection and driver settings. Omitted keys retain their existing values. Explicit false and empty
+     * values replace previous settings. String settings are converted to strings and timeouts to integers
+     * when applicable. Additional keys are retained for custom driver options.
      *
-     * - $parameters["db_server"] - server address or Oracle connection descriptor.
-     * - $parameters["db_port"] - optional TCP port.
-     * - $parameters["db_name"] - database name or Oracle service name.
-     * - $parameters["db_user"] - database user name.
-     * - $parameters["db_password"] - database password; an empty password is permitted.
-     * - $parameters["db_schema"] - optional schema name.
-     * - $parameters["read_only"] - requests a supported native read-only mode.
-     * - $parameters["default_isolation_level"] - default for start_transaction(); READ COMMITTED when not configured.
-     * - $parameters["query_logger"] - optional query timing callback.
+     * - $parameters["db_server"] - the server address. Oracle also accepts an Easy Connect or TNS descriptor.
      *
-     * Timeout and isolation options depend on the driver. Supplied false and empty values
-     * replace previous settings. This method does not open or replace a connection.
+     * - $parameters["db_port"] - the optional TCP port. After string conversion it must contain digits for a port from 1 to 65535.
+     *   An empty string or null clears the explicit port.
+     *
+     * - $parameters["connection_string"] - a complete Oracle Easy Connect or TNS descriptor that takes precedence over db_server.
+     *
+     * - $parameters["db_name"] - the database name or Oracle service name.
+     *
+     * - $parameters["db_user"] - the database user name.
+     *
+     * - $parameters["db_password"] - the database password. An empty password is allowed.
+     *
+     * - $parameters["db_schema"] - the schema name, interpreted by the selected driver.
+     *
+     * - $parameters["default_isolation_level"] - the default for start_transaction() when its level is omitted or null. Accepts
+     *   READ COMMITTED, REPEATABLE READ and SERIALIZABLE, ignoring case and surrounding whitespace.
+     *   The initial default is READ COMMITTED.
+     *
+     * - $parameters["isolation_level"] - the driver-specific connection isolation level. Supported values depend on the driver.
+     *
+     * - $parameters["read_only"] - a truthy value requests the driver's supported read-only behavior.
+     *
+     * - $parameters["connect_timeout"] - the connection timeout in seconds, where supported.
+     *
+     * - $parameters["read_timeout"] - the read timeout in seconds for MySQL.
+     *
+     * - $parameters["query_timeout"] - the query or call timeout in seconds, where supported.
+     *
+     * - $parameters["encrypt"] - a truthy value enables the MSSQL driver's TLS encryption option.
+     *
+     * - $parameters["trust_server_certificate"] - a truthy value sets the MSSQL driver to trust the server certificate.
+     *
+     * - $parameters["save_records_explicit_identity"] - a truthy value enables explicit identity handling in MySQL and MSSQL save_records().
+     *
+     * - $parameters["auto_returning"] - controls Oracle automatic identity retrieval. Defaults to true, and only false disables it.
+     *
+     * - $parameters["query_logger"] - an optional callback receiving the SQL template, duration in milliseconds, bind parameter type
+     *   names and a failure flag. The callback's return value is ignored.
      *
      * @return void
      * Updates the supplied connection settings and the default transaction isolation level.
+     * Call connect() to use the settings when opening a connection.
      *
      * @throws DBWorkerException
      * If the port is not a number between 1 and 65535 or the default isolation is not a supported string value.
@@ -1724,13 +1774,32 @@ abstract class DBWorker implements IInitable
      * represent those dimensions in order and whose leaves contain field-value arrays.
      * Identities are written back after the complete call succeeds. Other data is preserved.
      *
-     * @param array{table: string, fields: array<string, int>, array_dimension_keys: list<string>, record_key_fields: list<string>, identity_field?: string} $table_config
-     * The table name, nonempty field/type map, array dimensions, existence-check fields, and optional
-     * auto-increment field name (empty means none). Names must be unquoted SQL identifiers; the
-     * table may be schema-qualified. Dimension, record-key and identity fields must occur in fields.
-     * Empty record_key_fields always inserts. Otherwise every key must be supplied, except that
-     * a missing or empty identity value requests INSERT. NULL key values are matched with IS NULL.
-     * Dates accept Unix timestamps, integer timestamp strings, DateTimeInterface objects or NULL.
+     * @param array{
+     *     table: non-empty-string,
+     *     fields: non-empty-array<string, int>,
+     *     array_dimension_keys: list<string>,
+     *     record_key_fields: list<string>,
+     *     identity_field?: string|null,
+     *     ...<array-key, mixed>
+     * } $table_config
+     * Mapping from record input to a database table. Names must be unquoted SQL identifiers.
+     * Dimension, record-key and identity fields must occur in fields.
+     *
+     * - $table_config["table"] - the target table name, with up to three dot-separated identifier components.
+     *
+     * - $table_config["fields"] - a nonempty map from column names to DBWorker::DB_* type constants. Date values accept Unix
+     *   timestamps, integer timestamp strings, DateTimeInterface objects or null.
+     *
+     * - $table_config["array_dimension_keys"] - an ordered list of distinct fields whose values are taken from nested array keys.
+     *   Use an empty list for a single field-value array.
+     *
+     * - $table_config["record_key_fields"] - the distinct fields used to find an existing record. An empty list always inserts.
+     *   If the identity column is listed here, a missing or empty identity value requests insertion.
+     *   Other configured key fields must be supplied.
+     *   Null key values are matched with IS NULL.
+     *
+     * - $table_config["identity_field"] - the generated identity column, if any. Omission, null or an empty string disables
+     *   identity handling for this call.
      *
      * @return void
      * Updates the supplied array with generated identities and releases temporary prepared queries.

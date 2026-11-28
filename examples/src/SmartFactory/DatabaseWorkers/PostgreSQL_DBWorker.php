@@ -144,7 +144,7 @@ class PostgreSQL_DBWorker extends DBWorker
     {
         // Inspect the attached native handle without opening another connection.
         return $this->connection_state?->handle instanceof \PgSql\Connection
-        && pg_connection_status($this->connection_state->handle) === PGSQL_CONNECTION_OK;
+            && pg_connection_status($this->connection_state->handle) === PGSQL_CONNECTION_OK;
     } // is_connected
 
     /**
@@ -196,7 +196,7 @@ class PostgreSQL_DBWorker extends DBWorker
             throw new DBWorkerException('Connection data is incomplete.', self::ERR_CONNECTION_DATA_INCOMPLETE);
         }
 
-        $quote = static fn (string $value): string => "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $value) . "'";
+        $quote = static fn(string $value): string => "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $value) . "'";
         $parts = [
             'host=' . $quote($this->db_server),
             'user=' . $quote($this->db_user),
@@ -216,7 +216,7 @@ class PostgreSQL_DBWorker extends DBWorker
             throw new DBWorkerException('Could not connect to PostgreSQL.', self::ERR_CONNECTION_FAILED);
         }
 
-        $this->connection_state = new DBConnectionState($db, static fn (\PgSql\Connection $db) => pg_close($db));
+        $this->connection_state = new DBConnectionState($db, static fn(\PgSql\Connection $db) => pg_close($db));
 
         try {
             if (pg_set_client_encoding($db, 'UTF8') !== 0) {
@@ -819,10 +819,10 @@ class PostgreSQL_DBWorker extends DBWorker
         $this->check_cursor_transaction();
 
         $this->control(match ($action) {
-                'begin' => 'BEGIN ISOLATION LEVEL ' . $isolation_level,
-                'commit' => 'COMMIT',
-                'rollback' => 'ROLLBACK'
-            });
+            'begin' => 'BEGIN ISOLATION LEVEL ' . $isolation_level,
+            'commit' => 'COMMIT',
+            'rollback' => 'ROLLBACK'
+        });
 
         if ($action !== 'begin') {
             // PostgreSQL closes non-holdable cursors when their transaction ends.
@@ -1212,19 +1212,29 @@ class PostgreSQL_DBWorker extends DBWorker
         }
 
         [$database, $schema, $name] = $rows['rows'][0];
-        $quote = static fn (string $name): string => '"' . str_replace('"', '""', $name) . '"';
+        $quote = static fn(string $name): string => '"' . str_replace('"', '""', $name) . '"';
         $qualified = $quote($schema) . '.' . $quote($name);
         $rows = $this->save_sql("SELECT a.attname, format_type(a.atttypid, a.atttypmod), cn.nspname, co.collname, "
             . "pg_get_serial_sequence(?, a.attname), a.attidentity FROM pg_attribute a "
             . 'LEFT JOIN pg_collation co ON co.oid = a.attcollation LEFT JOIN pg_namespace cn ON cn.oid = co.collnamespace '
             . 'WHERE a.attrelid = to_regclass(?) AND a.attnum > 0 AND NOT a.attisdropped', [$qualified, $qualified]);
-        $context = ['table' => $qualified, 'lock_table' => 'public.dbworker_locks',
-            'resource' => [$database, $schema, $name], 'columns' => []];
+        $context = [
+            'table' => $qualified,
+            'lock_table' => 'public.dbworker_locks',
+            'resource' => [$database, $schema, $name],
+            'columns' => []
+        ];
 
         foreach ($rows['rows'] as [$field, $type, $collation_schema, $collation, $sequence, $identity]) {
             $cast = 'CAST(? AS ' . $type . ')' . ($collation === null ? '' : ' COLLATE ' . $quote($collation_schema) . '.' . $quote($collation));
-            $context['columns'][strtolower($field)] = ['name' => $field, 'cast' => $cast, 'sequence' => $sequence,
-                'identity' => $sequence !== null, 'always' => false, 'override' => $identity === 'a'];
+            $context['columns'][strtolower($field)] = [
+                'name' => $field,
+                'cast' => $cast,
+                'sequence' => $sequence,
+                'identity' => $sequence !== null,
+                'always' => false,
+                'override' => $identity === 'a'
+            ];
         }
 
         return $context;
@@ -1396,3 +1406,4 @@ class PostgreSQL_DBWorker extends DBWorker
 
 
 } // PostgreSQL_DBWorker
+

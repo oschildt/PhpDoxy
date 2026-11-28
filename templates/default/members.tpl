@@ -441,29 +441,30 @@
   <div class="parameter-table">
     <table class="table table-bordered table-striped param_multicolumn">
         <tr>
-        <th>Name</th>
-        <th>Pass type</th>
-        <th>Value type</th>
-        <th>Default value</th>
-        <th>Description</th>
+            <th scope="col">Name</th>
+            <th scope="col">Value type / Description</th>
         </tr>
 
         <!-- foreach object_parameters -->
         <tr>
             <td>
-                {object_param_name}
-            </td>
-            <td>
-                {object_pass_type}
+                <div class="param-name">{object_param_name}</div>
+                <div class="param-pass-type">{object_pass_type}</div>
             </td>
             <td>
                 {object_param_type}
-            </td>
-            <td>
-                {object_param_default}
-            </td>
-            <td class="description_column">
-                {object_description}
+                <!-- if object_has_param_default -->
+                <div class="param-detail">
+                    <strong>Default value</strong>
+                    <code class="php-type">{object_param_default}</code>
+                </div>
+                <!-- endif object_has_param_default -->
+                <!-- if object_has_param_description -->
+                <div class="param-detail">
+                    <strong>Description</strong>
+                    <div class="description_column">{object_description}</div>
+                </div>
+                <!-- endif object_has_param_description -->
             </td>
         </tr>
         <!-- endforeach object_parameters -->

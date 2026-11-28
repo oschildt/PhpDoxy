@@ -84,13 +84,31 @@ class UserSettingsManager extends AbstractDatabaseSettingsManager
     /**
      * Configures scalar and multichoice tables without loading a user's settings.
      *
-     * @param array{dbworker: DBWorker, settings_tables: array<string, array<string, int>>, multichoice_tables?: array<string, array<string, int>>, identity_fields?: array<string, string>, no_own_transaction?: bool} $parameters
-     * Maps tables to ordered field/type definitions. The first field is the user key.
-     * Scalar tables need at least one setting field; multichoice tables need exactly two
-     * fields. The first scalar table must contain the existing owner row. identity_fields
-     * identifies generated keys, for example ["users" => "id"]. Multichoice tables support
-     * scalar, numeric and date values; each parameter is addressed by its table name.
-     * Set no_own_transaction to require an existing caller-managed transaction.
+     * @param array{
+     *     dbworker: DBWorker,
+     *     settings_tables: non-empty-array<string, array<string, int>>,
+     *     multichoice_tables?: array<string, array<string, int>>|null,
+     *     identity_fields?: array<string, string>|null,
+     *     no_own_transaction?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Database storage settings. Field definitions map ordered column names to DBWorker::DB_* type constants.
+     * Use distinct table names for scalar and multichoice settings.
+     *
+     * - $parameters["dbworker"] - the database worker used to load and save user settings.
+     *
+     * - $parameters["settings_tables"] - the ordered map of tables for scalar settings. Each field map starts with the user key and
+     *   includes at least one settings column. The first table must already contain the owner row.
+     *
+     * - $parameters["multichoice_tables"] - an optional map of tables with exactly two ordered fields, the user key followed by the value.
+     *   The value supports DB_AS_IS, DB_NUMBER, DB_STRING, DB_DATE and DB_DATETIME. Each multichoice setting is addressed
+     *   by its table name. Defaults to an empty array.
+     *
+     * - $parameters["identity_fields"] - the optional map of scalar settings tables to their generated user key columns, for example
+     *   ["users" => "id"]. Each key column must be the first field in its table definition. Defaults to an empty array.
+     *
+     * - $parameters["no_own_transaction"] - a truthy value requires an existing caller-managed transaction using READ COMMITTED.
+     *   Defaults to false, so the manager can start its own transaction when needed.
      *
      * Example:
      *

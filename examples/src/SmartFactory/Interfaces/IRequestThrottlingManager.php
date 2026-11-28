@@ -38,10 +38,15 @@ interface IRequestThrottlingManager extends IInitable
     /**
      * Initializes the throttling policy and implementation-specific storage settings.
      *
-     * @param array{limits?: list<array{0: positive-int, 1: positive-int}>} $parameters
-     * The limits, using positive integer counts and periods in seconds. Omission selects
-     * DEFAULT_LIMITS; an empty list disables admission limits. Implementations may require
-     * additional entries for their storage connection or file path.
+     * @param array{
+     *     limits?: list<array{0: positive-int, 1: positive-int}>,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Rolling-window policy settings. Implementations may require additional storage options,
+     * such as a connection or file path.
+     *
+     * - $parameters["limits"] - a list of [maximum request count, window in seconds] pairs, each containing two positive integers.
+     *   Omitting the key uses DEFAULT_LIMITS. An empty list disables rate limiting.
      *
      * @return void
      * Applies the policy without erasing existing shared request history.

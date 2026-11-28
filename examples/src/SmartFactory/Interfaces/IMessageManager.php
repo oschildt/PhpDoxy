@@ -23,10 +23,17 @@ interface IMessageManager extends IInitable
      * clears technical information and source locations from errors. Disabling source output
      * clears stored source locations. Enabling either option cannot restore removed data.
      *
-     * @param array{debug_mode?: mixed, write_source_file_and_line_by_debug?: mixed} $parameters
-     * Options are interpreted using PHP nonempty-value semantics; omitted options are disabled.
-     * Debug mode enables technical diagnostics. Source output additionally enables file names
-     * and line numbers for errors, programming warnings and debugging messages.
+     * @param array{
+     *     debug_mode?: mixed,
+     *     write_source_file_and_line_by_debug?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Debugging options. A nonempty value enables an option. Both options default to false.
+     *
+     * - $parameters["debug_mode"] - enables technical diagnostics, including programming warnings and debugging messages.
+     *
+     * - $parameters["write_source_file_and_line_by_debug"] - includes file names and line numbers in errors, programming warnings and debugging
+     *   messages when debug mode is enabled.
      *
      * @return void
      * Updates the settings and removes stored diagnostics that the new settings disallow.

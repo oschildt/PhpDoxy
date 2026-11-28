@@ -68,11 +68,29 @@ class ApplicationSettingsManager extends AbstractDatabaseSettingsManager
     /**
      * Configures database-backed settings without loading them immediately.
      *
-     * @param array{dbworker: DBWorker, settings_table: string, settings_column: string, settings_id_column?: string, settings_id?: int, no_own_transaction?: bool} $parameters
-     * The worker, table and JSON column. The unique, non-generated integer key defaults
-     * to id = 1. A missing document is created on the first save. When no_own_transaction
-     * is true the caller must already have started a READ COMMITTED transaction.
-     * The settings table must provide the configured unique document key.
+     * @param array{
+     *     dbworker: DBWorker,
+     *     settings_table: non-empty-string,
+     *     settings_column: non-empty-string,
+     *     settings_id_column?: non-empty-string|null,
+     *     settings_id?: int|null,
+     *     no_own_transaction?: mixed,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Database settings for a single application-wide JSON document.
+     *
+     * - $parameters["dbworker"] - the database worker used to load and save the document.
+     *
+     * - $parameters["settings_table"] - the table that stores the document, optionally qualified by schema or database.
+     *
+     * - $parameters["settings_column"] - the column containing the JSON document. A missing document is created on the first save.
+     *
+     * - $parameters["settings_id_column"] - the unique, non-generated integer key column, distinct from the JSON column. Defaults to "id".
+     *
+     * - $parameters["settings_id"] - the integer value that identifies the document. Defaults to 1.
+     *
+     * - $parameters["no_own_transaction"] - a truthy value requires an existing caller-managed transaction using READ COMMITTED.
+     *   Defaults to false, so the manager can start its own transaction when needed.
      *
      * @return void
      * Discards the previous snapshot and unsaved edits.

@@ -89,11 +89,31 @@ class RedisRequestThrottlingManager extends AbstractRequestThrottlingManager
     /**
      * Configures the client, namespace, contention settings and inherited rolling-window policy.
      *
-     * @param array{redis: \Redis, key_prefix?: non-empty-string, limits?: list<array{0: positive-int, 1: positive-int}>, lock_ttl_ms?: positive-int, lock_timeout_ms?: non-negative-int, lock_retry_interval_ms?: positive-int} $parameters
-     * A phpredis client configured by the application. The default prefix is smartfactory:throttling:.
-     * Lock defaults are a 10000 ms lease, 3000 ms contention timeout and 10 ms retry interval.
-     * Each lock setting is an integer no greater than 2147483647. A zero timeout permits one attempt.
-     * Omitted limits use DEFAULT_LIMITS; an empty list disables all storage access.
+     * @param array{
+     *     redis: \Redis,
+     *     key_prefix?: non-empty-string,
+     *     limits?: list<array{0: positive-int, 1: positive-int}>,
+     *     lock_ttl_ms?: int<1, 2147483647>,
+     *     lock_timeout_ms?: int<0, 2147483647>,
+     *     lock_retry_interval_ms?: int<1, 2147483647>,
+     *     ...<array-key, mixed>
+     * } $parameters
+     * Redis storage settings and rolling-window policy.
+     *
+     * - $parameters["redis"] - the application-configured phpredis client. Admission with limits enabled requires a connected
+     *   client in ATOMIC mode.
+     *
+     * - $parameters["key_prefix"] - the nonempty prefix for this manager's Redis keys. Defaults to "smartfactory:throttling:".
+     *
+     * - $parameters["limits"] - a list of [maximum request count, window in seconds] pairs, each containing two positive integers.
+     *   Omitting the key uses DEFAULT_LIMITS. An empty list disables rate limiting. With an empty list the manager skips storage access.
+     *
+     * - $parameters["lock_ttl_ms"] - the lock lease duration in milliseconds. Defaults to 10000.
+     *
+     * - $parameters["lock_timeout_ms"] - the maximum time to wait for the lock, in milliseconds. Defaults to 3000.
+     *   A zero timeout permits one attempt.
+     *
+     * - $parameters["lock_retry_interval_ms"] - the delay between lock acquisition attempts in milliseconds. Defaults to 10.
      *
      * @return void
      * Applies validated settings without connecting or changing existing history or client options.
