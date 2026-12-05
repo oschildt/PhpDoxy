@@ -287,20 +287,28 @@ function dom_to_array(\DOMElement $node, array &$array): void
 } // dom_to_array
 
 /**
- * Checks whether text is null or an empty string, preserving "0" as a nonempty value.
+ * Checks for null, an empty string, or an empty array using strict comparisons.
  *
- * @param ?string $text
- * The text to be checked.
+ * Call it like this:
+ *
+ * ```php
+ * is_empty($var ?? "")
+ * is_empty($arr ?? [])
+ * ```
+ *
+ * @param mixed $val
+ * The value to check.
  *
  * @return bool
- * Returns true for null or an empty string, otherwise false.
+ * Returns true for null, an empty string, or an empty array. All other values,
+ * including 0 and "0", return false.
  *
  * @author Oleg Schildt
  */
-function string_empty(?string $text): bool
+function is_empty(mixed $val): bool
 {
-    return $text === null || $text === "";
-} // string_empty
+    return $val === null || $val === "" || $val === [];
+} // is_empty
 
 /**
  * Escapes HTML special characters in UTF-8 text while preserving null.
